@@ -18,7 +18,9 @@ import { AmbientCursor } from './components/AmbientCursor';
 import { TiltFrame } from './components/TiltFrame';
 import { DesignRibbon } from './components/DesignRibbon';
 import { ProcessSection } from './components/ProcessSection';
+import { ServicesSection } from './components/ServicesSection';
 import { CaseStudyModal } from './components/CaseStudyModal';
+import { CVModal } from './components/CVModal';
 import { Lightbox } from './components/Lightbox';
 import { ASSETS, type GalleryImage } from './data/portfolioData';
 import { getPortfolioContent, type Lang } from './data/portfolioContent';
@@ -53,6 +55,7 @@ export default function App() {
   });
 
   const [activeStudyId, setActiveStudyId] = useState<string | null>(null);
+  const [cvOpen, setCvOpen] = useState(false);
   const [lightbox, setLightbox] = useState<LightboxState | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
@@ -132,7 +135,7 @@ export default function App() {
       />
 
       <main id="main-content" key={lang} className="lang-switch-fade relative z-20">
-        <Hero content={content} />
+        <Hero content={content} onOpenCV={() => setCvOpen(true)} />
         <DesignRibbon
           items={content.ribbonItems}
           ariaLabel={
@@ -583,6 +586,14 @@ export default function App() {
           </div>
         </section>
 
+        {/* Services & Packages */}
+        <ServicesSection
+          services={content.services}
+          packages={content.packages}
+          whatsappUrl={content.identity.whatsappUrl}
+          kafiilUrl={content.identity.kafiil}
+        />
+
         {/* Education & Learning */}
         <section
           id="education"
@@ -782,6 +793,18 @@ export default function App() {
                           aria-hidden="true"
                         />
                       </a>
+                      <a
+                        href={content.identity.kafiil}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="link-editorial text-[0.95rem] font-medium text-cream transition-colors hover:text-periwinkle-light"
+                      >
+                        {content.contact.kafiilLabel}
+                        <ArrowUpRight
+                          className="h-3.5 w-3.5 rtl:-scale-x-100"
+                          aria-hidden="true"
+                        />
+                      </a>
                     </div>
                   </div>
                 </div>
@@ -817,6 +840,10 @@ export default function App() {
           }}
           lightboxOpen={lightbox !== null}
         />
+      )}
+
+      {cvOpen && (
+        <CVModal content={content} onClose={() => setCvOpen(false)} />
       )}
 
       {lightbox && (

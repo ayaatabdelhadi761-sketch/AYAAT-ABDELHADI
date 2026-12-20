@@ -1,13 +1,14 @@
 import { useState, type MouseEvent } from 'react';
-import { ArrowDownRight, ArrowRight } from 'lucide-react';
+import { ArrowDownRight, FileText } from 'lucide-react';
 import { ASSETS } from '../data/portfolioData';
 import type { PortfolioContent } from '../data/portfolioContent';
 
 interface HeroProps {
   content: PortfolioContent;
+  onOpenCV: () => void;
 }
 
-export function Hero({ content }: HeroProps) {
+export function Hero({ content, onOpenCV }: HeroProps) {
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
 
   const handleMouseMove = (event: MouseEvent<HTMLElement>) => {
@@ -94,16 +95,17 @@ export function Hero({ content }: HeroProps) {
             className="hero-stagger mt-9 flex flex-wrap items-center gap-4"
             style={{ animationDelay: '630ms' }}
           >
-            <a
-              href="#contact"
-              className="btn-primary-sheen group inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-periwinkle px-7 py-3 text-[0.95rem] font-semibold text-navy shadow-[0_8px_22px_-12px_rgba(11,29,58,0.45)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#8EAAE0] hover:shadow-[0_14px_28px_-12px_rgba(11,29,58,0.5)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-navy dark:focus-visible:outline-cream"
+            <button
+              type="button"
+              onClick={onOpenCV}
+              className="btn-primary-sheen group inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-periwinkle px-7 py-3 text-[0.95rem] font-semibold text-navy shadow-[0_8px_22px_-12px_rgba(11,29,58,0.45)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#8EAAE0] hover:shadow-[0_14px_28px_-12px_rgba(11,29,58,0.5)] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-navy dark:focus-visible:outline-cream cursor-pointer"
             >
-              {content.hero.primaryCta}
-              <ArrowRight
-                className="h-4 w-4 transition-transform duration-200 ease-out group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1"
+              <FileText
+                className="h-4 w-4 transition-transform duration-200 ease-out group-hover:-translate-y-0.5"
                 aria-hidden="true"
               />
-            </a>
+              {content.hero.primaryCta}
+            </button>
             <a
               href="#work"
               className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-lg border border-navy/35 px-6 py-3 text-[0.95rem] font-medium text-navy transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-navy hover:bg-navy/5 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-periwinkle dark:border-sand/35 dark:text-cream dark:hover:border-cream dark:hover:bg-cream/5"

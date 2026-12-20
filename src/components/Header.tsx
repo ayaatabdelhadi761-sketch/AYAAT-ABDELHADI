@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowRight, Globe, Menu, Moon, Sun, X } from 'lucide-react';
 import { ASSETS } from '../data/portfolioData';
 import type { PortfolioContent } from '../data/portfolioContent';
@@ -10,6 +10,16 @@ interface HeaderProps {
   onToggleLang: () => void;
 }
 
+interface IndicatorStyle {
+  left: number;
+  width: number;
+  opacity: number;
+}
+
+const TRACKED_SECTION_MAP: Record<string, string> = {
+  packages: '#services',
+};
+
 export function Header({
   content,
   isDark,
@@ -17,43 +27,125 @@ export function Header({
   onToggleLang,
 }: HeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeId, setActiveId] = useState<string>('');
+  const [activeId, setActiveId] = useState<string>('#top');
   const [scrolled, setScrolled] = useState(false);
+  const [indicator, setIndicator] = useState<IndicatorStyle>({
+    left: 0,
+    width: 0,
+    opacity: 0,
+  });
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  const navRef = useRef<HTMLElement>(null);
+  const linkRefs = useRef<Map<string, HTMLAnchorElement>>(new Map());
+  const clickLockRef = useRef<number>(0);
 
-  useEffect(() => {
-    const observedIds = [...content.navLinks.map((l) => l.href), '#contact'];
-    const sections = observedIds
-      .map((href) => document.querySelector(href))
-      .filter((el): el is Element => el !== null);
+  const updateIndicator = useCallback(() => {
+    const navEl = navRef.current;
+    const activeEl = linkRefs.current.get(activeId);
 
-    if (sections.length === 0 || typeof IntersectionObserver === 'undefined') {
+    if (!navEl || !activeEl || activeId === '#contact') {
+      setIndicator((prev) => (prev.opacity === 0 ? prev : { ...prev, opacity: 0 }));
       return;
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveId(`#${entry.target.id}`);
-          }
-        }
-      },
-      { rootMargin: '-35% 0px -55% 0px' }
-    );
+    const navRect = navEl.getBoundingClientRect();
+    const linkRect = activeEl.getBoundingClientRect();
 
-    for (const section of sections) {
-      observer.observe(section);
+    setIndicator({
+      left: linkRect.left - navRect.left,
+      width: linkRect.width,
+      opacity: 1,
+    });
+  }, [activeId]);
+
+  useLayoutEffect(() => {
+    updateIndicator();
+  }, [updateIndicator, content.lang]);
+
+  useEffect(() => {
+    const navEl = navRef.current;
+    const handleResize = () => updateIndicator();
+    window.addEventListener('resize', handleResize, { passive: true });
+
+    let resizeObserver: ResizeObserver | undefined;
+    if (navEl && typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(handleResize);
+      resizeObserver.observe(navEl);
     }
-    return () => observer.disconnect();
+
+    if (typeof document !== 'undefined' && 'fonts' in document) {
+      document.fonts.ready.then(() => updateIndicator());
+    }
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      resizeObserver?.disconnect();
+    };
+  }, [updateIndicator]);
+
+  useEffect(() => {
+    let rafId = 0;
+    const orderedIds = [
+      'top',
+      ...content.navLinks
+        .map((l) => l.href.replace('#', ''))
+        .filter((id) => id !== 'top'),
+      'packages',
+      'contact',
+    ];
+
+    const resolveActiveSection = () => {
+      rafId = 0;
+      const y = window.scrollY;
+      setScrolled(y > 20);
+
+      // Avoid flickering through intermediate links during smooth-scroll clicks
+      if (Date.now() < clickLockRef.current) {
+        return;
+      }
+
+      if (y < 140) {
+        setActiveId('#top');
+        return;
+      }
+
+      const maxScroll =
+        document.documentElement.scrollHeight - window.innerHeight;
+      if (maxScroll > 0 && y >= maxScroll - 48) {
+        setActiveId('#contact');
+        return;
+      }
+
+      const probeY = y + Math.min(window.innerHeight * 0.3, 240);
+      let current = '#top';
+
+      for (const id of orderedIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const top = el.getBoundingClientRect().top + y;
+        if (probeY >= top) {
+          current = TRACKED_SECTION_MAP[id] ?? `#${id}`;
+        }
+      }
+
+      setActiveId(current);
+    };
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(resolveActiveSection);
+      }
+    };
+
+    resolveActiveSection();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, [content.navLinks]);
 
   useEffect(() => {
@@ -64,24 +156,31 @@ export function Header({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  const handleNavClick = (href: string) => {
+    setActiveId(href);
+    setMenuOpen(false);
+    clickLockRef.current = Date.now() + 750;
+  };
+
   return (
     <header
-      className={`nav-enter sticky top-0 z-40 transition-all duration-200 ease-out ${
+      className={`nav-enter sticky top-0 z-40 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         scrolled
-          ? 'border-b border-navy/12 bg-cream/85 backdrop-blur-md dark:border-sand/18 dark:bg-navy/85'
-          : 'border-b border-transparent bg-cream/55 backdrop-blur-sm dark:bg-navy/55'
+          ? 'border-b border-navy/12 bg-cream/92 shadow-[0_10px_30px_-22px_rgba(11,29,58,0.35)] backdrop-blur-md dark:border-sand/18 dark:bg-navy/92 dark:shadow-[0_10px_30px_-20px_rgba(0,0,0,0.55)]'
+          : 'border-b border-transparent bg-cream/65 backdrop-blur-sm dark:bg-navy/65'
       }`}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
         <a
           href="#top"
-          className="flex shrink-0 items-center gap-3 whitespace-nowrap text-navy dark:text-cream"
+          onClick={() => handleNavClick('#top')}
+          className="group flex shrink-0 items-center gap-3 whitespace-nowrap text-navy transition-opacity duration-200 hover:opacity-90 dark:text-cream"
           aria-label={content.backToTopAria}
         >
           <img
             src={ASSETS.logo}
             alt="Ayaat Abdelhadi logo"
-            className="h-9 w-9 rounded-md object-cover ring-1 ring-navy/10 dark:ring-sand/25"
+            className="h-9 w-9 rounded-md object-cover ring-1 ring-navy/10 transition-transform duration-300 ease-out group-hover:scale-105 dark:ring-sand/25"
           />
           <span className="font-serif text-[1.02rem] font-medium tracking-tight">
             {content.identity.name}
@@ -89,8 +188,9 @@ export function Header({
         </a>
 
         <nav
+          ref={navRef}
           aria-label={content.lang === 'ar' ? 'التنقل الرئيسي' : 'Primary navigation'}
-          className="hidden items-center gap-6 md:flex lg:gap-7"
+          className="relative hidden items-center gap-1 lg:flex"
         >
           {content.navLinks.map((link) => {
             const isActive = activeId === link.href;
@@ -98,22 +198,33 @@ export function Header({
               <a
                 key={link.href}
                 href={link.href}
-                className={`relative shrink-0 whitespace-nowrap text-sm transition-colors duration-200 ${
+                ref={(el) => {
+                  if (el) linkRefs.current.set(link.href, el);
+                  else linkRefs.current.delete(link.href);
+                }}
+                onClick={() => handleNavClick(link.href)}
+                aria-current={isActive ? 'location' : undefined}
+                className={`relative shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 text-[0.875rem] transition-all duration-200 ease-out ${
                   isActive
-                    ? 'font-medium text-navy dark:text-cream'
-                    : 'text-[#3C4B66] hover:text-navy dark:text-[#C2CDDF] dark:hover:text-cream'
+                    ? 'font-semibold text-navy dark:text-cream'
+                    : 'text-[#3C4B66] hover:bg-navy/6 hover:text-navy dark:text-[#C2CDDF] dark:hover:bg-cream/8 dark:hover:text-cream'
                 }`}
               >
                 {link.label}
-                <span
-                  aria-hidden="true"
-                  className={`absolute -bottom-1 left-0 right-0 h-[1.5px] bg-gold transition-transform duration-200 ease-out ltr:origin-left rtl:origin-right ${
-                    isActive ? 'scale-x-100' : 'scale-x-0'
-                  }`}
-                />
               </a>
             );
           })}
+
+          {/* Smooth sliding gold active indicator (LTR & RTL safe) */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-0.5 left-0 h-[2px] rounded-full bg-gold transition-all duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+            style={{
+              transform: `translate3d(${indicator.left + 12}px, 0, 0)`,
+              width: `${Math.max(indicator.width - 24, 0)}px`,
+              opacity: indicator.opacity,
+            }}
+          />
         </nav>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -142,7 +253,12 @@ export function Header({
 
           <a
             href="#contact"
-            className="group hidden min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-periwinkle px-4 py-2 text-xs font-semibold text-navy shadow-[0_4px_14px_-8px_rgba(11,29,58,0.45)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#8EAAE0] hover:shadow-[0_8px_18px_-8px_rgba(11,29,58,0.5)] md:inline-flex"
+            onClick={() => handleNavClick('#contact')}
+            className={`group hidden min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-4 py-2 text-xs font-semibold text-navy shadow-[0_4px_14px_-8px_rgba(11,29,58,0.45)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-[#8EAAE0] hover:shadow-[0_8px_18px_-8px_rgba(11,29,58,0.5)] sm:inline-flex ${
+              activeId === '#contact'
+                ? 'bg-[#8EAAE0] ring-2 ring-gold/70 ring-offset-2 ring-offset-cream dark:ring-offset-navy'
+                : 'bg-periwinkle'
+            }`}
           >
             {content.contactCtaShort}
             <ArrowRight
@@ -157,35 +273,53 @@ export function Header({
             aria-label={menuOpen ? content.closeMenuAria : content.openMenuAria}
             aria-expanded={menuOpen}
             aria-controls="mobile-nav"
-            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-navy transition-colors duration-200 hover:bg-navy/8 dark:text-cream dark:hover:bg-cream/10 md:hidden cursor-pointer"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-navy transition-colors duration-200 hover:bg-navy/8 dark:text-cream dark:hover:bg-cream/10 lg:hidden cursor-pointer"
           >
             {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
       </div>
 
-      {menuOpen && (
+      {/* Smooth animated mobile & tablet drawer */}
+      <div
+        className={`grid overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none lg:hidden ${
+          menuOpen
+            ? 'grid-rows-[1fr] border-t border-navy/10 opacity-100 dark:border-sand/15'
+            : 'grid-rows-[0fr] border-t border-transparent opacity-0 pointer-events-none'
+        }`}
+      >
         <nav
           id="mobile-nav"
+          aria-hidden={!menuOpen}
           aria-label={content.lang === 'ar' ? 'قائمة الجوال' : 'Mobile navigation'}
-          className="border-t border-navy/10 bg-cream px-5 py-4 dark:border-sand/15 dark:bg-navy md:hidden"
+          className="min-h-0 bg-cream px-5 py-4 dark:bg-navy sm:px-8"
         >
           <ul className="flex flex-col divide-y divide-navy/10 dark:divide-sand/12">
-            {content.navLinks.map((link) => (
-              <li key={link.href}>
-                <a
-                  href={link.href}
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center justify-between py-3 text-[0.95rem] font-medium text-navy transition-colors duration-200 hover:text-[#3A5E9E] dark:text-cream dark:hover:text-periwinkle-light"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
+            {content.navLinks.map((link) => {
+              const isActive = activeId === link.href;
+              return (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    tabIndex={menuOpen ? 0 : -1}
+                    onClick={() => handleNavClick(link.href)}
+                    aria-current={isActive ? 'location' : undefined}
+                    className={`flex items-center justify-between py-3 ps-3 text-[0.95rem] transition-all duration-200 border-s-2 ${
+                      isActive
+                        ? 'border-gold font-semibold text-navy dark:text-cream'
+                        : 'border-transparent font-medium text-[#3C4B66] hover:border-periwinkle/60 hover:text-navy dark:text-[#C2CDDF] dark:hover:text-cream'
+                    }`}
+                  >
+                    <span>{link.label}</span>
+                  </a>
+                </li>
+              );
+            })}
           </ul>
           <a
             href="#contact"
-            onClick={() => setMenuOpen(false)}
+            tabIndex={menuOpen ? 0 : -1}
+            onClick={() => handleNavClick('#contact')}
             className="group mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-periwinkle px-5 py-3 text-sm font-semibold text-navy transition-all duration-200 ease-out hover:bg-[#8EAAE0]"
           >
             {content.contactCtaShort}
@@ -195,7 +329,7 @@ export function Header({
             />
           </a>
         </nav>
-      )}
+      </div>
     </header>
   );
 }

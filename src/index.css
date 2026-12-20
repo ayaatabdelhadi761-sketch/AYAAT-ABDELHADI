@@ -505,3 +505,44 @@ html[dir="rtl"] .work-title-underline::after {
     opacity: 1;
   }
 }
+
+/* ---------- Printable CV Styles ---------- */
+@media print {
+  body.cv-modal-open {
+    background: #ffffff !important;
+    color: #0B1D3A !important;
+  }
+
+  body.cv-modal-open #root > div > *:not(.cv-print-root) {
+    display: none !important;
+  }
+
+  .cv-no-print {
+    display: none !important;
+  }
+
+  .cv-print-root {
+    position: static !important;
+    inset: auto !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    backdrop-filter: none !important;
+  }
+
+  .cv-print-panel {
+    max-height: none !important;
+    max-width: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    color: #0B1D3A !important;
+    overflow: visible !important;
+  }
+
+  .cv-print-sheet {
+    overflow: visible !important;
+    padding: 0.25in 0.35in !important;
+    color: #0B1D3A !important;
+  }
+}

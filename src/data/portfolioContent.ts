@@ -46,6 +46,7 @@ export interface PortfolioContent {
     whatsappUrl: string;
     linkedin: string;
     behance: string;
+    kafiil: string;
   };
   hero: {
     badge: string;
@@ -122,6 +123,69 @@ export interface PortfolioContent {
     whatsappCta: string;
     linkedinLabel: string;
     behanceLabel: string;
+    kafiilLabel: string;
+  };
+  services: {
+    kicker: string;
+    heading: string;
+    intro: string;
+    jumpToPackages: string;
+    items: Array<{
+      number: string;
+      icon: 'research' | 'structure' | 'ui';
+      title: string;
+      summary: string;
+      idealForLabel: string;
+      idealFor: string;
+    }>;
+    proofNote: string;
+  };
+  packages: {
+    kicker: string;
+    heading: string;
+    note: string;
+    startingFromLabel: string;
+    whoForLabel: string;
+    deliverablesLabel: string;
+    deliveryLabel: string;
+    revisionsLabel: string;
+    inquireCta: string;
+    optionalBadge: string;
+    kafiilCta: string;
+    disclaimer: string;
+    ctaLine: string;
+    items: Array<{
+      id: string;
+      number: string;
+      title: string;
+      description: string;
+      whoFor: string;
+      deliverables: string[];
+      deliveryTime: string;
+      revisions: string;
+      price: string;
+      whatsappMessage: string;
+    }>;
+    fullPackage: {
+      id: string;
+      title: string;
+      description: string;
+      whoFor: string;
+      deliverables: string[];
+      deliveryTime: string;
+      revisions: string;
+      price: string;
+      whatsappMessage: string;
+    };
+  };
+  cv: {
+    modalKicker: string;
+    printCta: string;
+    closeAria: string;
+    summaryHeading: string;
+    projectsHeading: string;
+    skillsHeading: string;
+    educationHeading: string;
   };
   lightbox: {
     closeAria: string;
@@ -143,10 +207,12 @@ const CONTENT_EN: PortfolioContent = {
   closeMenuAria: 'Close navigation menu',
   backToTopAria: 'Ayaat Abdelhadi — back to top',
   navLinks: [
+    { href: '#top', label: 'Home' },
     { href: '#about', label: 'About' },
     { href: '#skills', label: 'Skills' },
     { href: '#process', label: 'Process' },
     { href: '#work', label: 'Work' },
+    { href: '#services', label: 'Services' },
     { href: '#education', label: 'Education' },
   ],
   contactCtaShort: 'Contact me',
@@ -160,6 +226,7 @@ const CONTENT_EN: PortfolioContent = {
     whatsappUrl: IDENTITY.whatsappUrl,
     linkedin: IDENTITY.linkedin,
     behance: IDENTITY.behance,
+    kafiil: IDENTITY.kafiil,
   },
   hero: {
     badge: HERO_COPY.badge,
@@ -171,7 +238,7 @@ const CONTENT_EN: PortfolioContent = {
     ],
     subheadline: HERO_COPY.subheadline,
     intro: HERO_COPY.intro,
-    primaryCta: 'Contact me',
+    primaryCta: 'View CV',
     secondaryCta: HERO_COPY.primaryCta,
     roleLabel: 'Role',
     locationLabel: 'Location',
@@ -254,6 +321,150 @@ const CONTENT_EN: PortfolioContent = {
     whatsappCta: 'WhatsApp',
     linkedinLabel: 'LinkedIn',
     behanceLabel: 'Behance',
+    kafiilLabel: 'Kafiil',
+  },
+  services: {
+    kicker: 'Services',
+    heading: 'How I Can Help',
+    intro:
+      'I am a junior UI/UX designer based in Egypt, trained through the National Telecommunication Institute (NTI), with a marketing background and a strong focus on UX research. All design work is delivered in Figma.',
+    jumpToPackages: 'View packages & pricing',
+    items: [
+      {
+        number: '01',
+        icon: 'research',
+        title: 'UX Research',
+        summary:
+          'Understand your users and competitors before designing screens, so your product starts with clear direction.',
+        idealForLabel: 'Best for',
+        idealFor: 'Early ideas and startups exploring user needs.',
+      },
+      {
+        number: '02',
+        icon: 'structure',
+        title: 'UX Structure',
+        summary:
+          'Turn your idea into clear user flows, a logical sitemap, and simple low-fidelity wireframes.',
+        idealForLabel: 'Best for',
+        idealFor: 'Projects ready to organize pages before visual design.',
+      },
+      {
+        number: '03',
+        icon: 'ui',
+        title: 'UI Design + Prototype',
+        summary:
+          'Design clean high-fidelity screens with a basic design system and a clickable Figma prototype.',
+        idealForLabel: 'Best for',
+        idealFor: 'Teams with wireframes ready to move to final visuals.',
+      },
+    ],
+    proofNote:
+      'Hands-on foundation from a full solo educational mobile app (30 screens in Figma) and team UI design for a kids’ toys e-commerce website.',
+  },
+  packages: {
+    kicker: 'Packages',
+    heading: 'Service Packages',
+    note: 'Clear, starter-friendly packages designed around my core UX and UI skills in Figma.',
+    startingFromLabel: 'Starting from',
+    whoForLabel: 'Who it’s for',
+    deliverablesLabel: 'What you get',
+    deliveryLabel: 'Delivery',
+    revisionsLabel: 'Revisions',
+    inquireCta: 'Inquire on WhatsApp',
+    optionalBadge: 'Optional Complete Package',
+    kafiilCta: 'View on Kafiil',
+    disclaimer:
+      'Prices and delivery times are starting estimates and may vary depending on platform (mobile app or website) and screen count.',
+    ctaLine:
+      'Have a project idea or need help improving your user experience? Feel free to reach out and let’s discuss your details.',
+    items: [
+      {
+        id: 'ux-research',
+        number: '01',
+        title: 'UX Research Package',
+        description:
+          'Understand your users and competitors clearly before you start designing screens.',
+        whoFor:
+          'Founders and early-stage projects that need clear research before building.',
+        deliverables: [
+          'User research (desk research or simple survey)',
+          'Competitor analysis (up to 3 competitors)',
+          'User personas (2 personas)',
+          'Clear research summary & initial notes',
+        ],
+        deliveryTime: '4–6 days',
+        revisions: '2 revisions',
+        price: '$40',
+        whatsappMessage:
+          'Hi Ayaat, I am interested in the UX Research Package.',
+      },
+      {
+        id: 'ux-structure',
+        number: '02',
+        title: 'UX Structure Package',
+        description:
+          'Turn your idea into a clear map and simple flow that makes navigation easy.',
+        whoFor:
+          'Projects with an idea or research ready that need page structure before UI design.',
+        deliverables: [
+          'User flows',
+          'App or website sitemap',
+          'Low-fidelity wireframes in Figma (up to 8–10 screens)',
+        ],
+        deliveryTime: '5–7 days',
+        revisions: '2 revisions',
+        price: '$50',
+        whatsappMessage:
+          'Hi Ayaat, I am interested in the UX Structure Package.',
+      },
+      {
+        id: 'ui-prototype',
+        number: '03',
+        title: 'UI Design + Prototype',
+        description:
+          'Turn your wireframes into clean screens and a clickable Figma prototype.',
+        whoFor:
+          'Projects with ready wireframes that need final visuals before development.',
+        deliverables: [
+          'High-fidelity screens in Figma (up to 8–10 screens)',
+          'Basic design system (colors, typography, core components)',
+          'Clickable Figma prototype',
+        ],
+        deliveryTime: '7–10 days',
+        revisions: '3 revisions',
+        price: '$80',
+        whatsappMessage:
+          'Hi Ayaat, I am interested in the UI Design + Prototype Package.',
+      },
+    ],
+    fullPackage: {
+      id: 'full-ux-ui',
+      title: 'Full UX/UI Package',
+      description:
+        'Go from early idea and research all the way to final screens and a clickable prototype in Figma.',
+      whoFor:
+        'New product ideas looking for UX research, structure, and UI design with one designer.',
+      deliverables: [
+        'Full UX Research Package deliverables',
+        'Full UX Structure Package deliverables',
+        'High-fidelity UI screens in Figma (up to 10 screens, custom quote for more)',
+        'Basic design system & clickable Figma prototype',
+      ],
+      deliveryTime: '14–21 days',
+      revisions: '2–3 revisions per phase',
+      price: '$150',
+      whatsappMessage:
+        'Hi Ayaat, I am interested in the Full UX/UI Package.',
+    },
+  },
+  cv: {
+    modalKicker: 'Curriculum Vitae',
+    printCta: 'Print / Save PDF',
+    closeAria: 'Close CV viewer',
+    summaryHeading: 'Summary',
+    projectsHeading: 'Selected Projects',
+    skillsHeading: 'Skills & Tools',
+    educationHeading: 'Education & Training',
   },
   lightbox: {
     closeAria: 'Close image viewer',
@@ -275,10 +486,12 @@ const CONTENT_AR: PortfolioContent = {
   closeMenuAria: 'إغلاق قائمة التنقل',
   backToTopAria: 'آيات عبد الهادي — العودة للأعلى',
   navLinks: [
+    { href: '#top', label: 'الرئيسية' },
     { href: '#about', label: 'عني' },
     { href: '#skills', label: 'المهارات' },
     { href: '#process', label: 'المنهجية' },
     { href: '#work', label: 'الأعمال' },
+    { href: '#services', label: 'الخدمات' },
     { href: '#education', label: 'التعليم' },
   ],
   contactCtaShort: 'تواصل معي',
@@ -292,6 +505,7 @@ const CONTENT_AR: PortfolioContent = {
     whatsappUrl: IDENTITY.whatsappUrl,
     linkedin: IDENTITY.linkedin,
     behance: IDENTITY.behance,
+    kafiil: IDENTITY.kafiil,
   },
   hero: {
     badge: 'متاحة لوظائف دوام كامل ومشاريع العمل الحر',
@@ -305,7 +519,7 @@ const CONTENT_AR: PortfolioContent = {
       'مواقع إلكترونية وتطبيقات موبايل واضحة ومتمحورة حول المستخدم، مع خبرة في التجارة الإلكترونية والتعليم.',
     intro:
       'أنا مصممة UI/UX مبتدئة أبدأ كل مشروع بفهم الأشخاص الذين سيستخدمونه. هدفي أن أجعل رحلة كل مستخدم داخل المنتج بسيطة وسلسة، مع دعم أهداف العمل خلفه مثل زيادة المبيعات وبناء منتج موثوق. منفتحة على الفرص مع الشركات الصغيرة والمؤسسات في مصر ومنطقة الخليج.',
-    primaryCta: 'تواصل معي',
+    primaryCta: 'السيرة الذاتية',
     secondaryCta: 'شاهد أعمالي',
     roleLabel: 'الدور الوظيفي',
     locationLabel: 'الموقع',
@@ -795,6 +1009,150 @@ const CONTENT_AR: PortfolioContent = {
     whatsappCta: 'واتساب',
     linkedinLabel: 'لينكدإن',
     behanceLabel: 'بيهانس',
+    kafiilLabel: 'كفيل',
+  },
+  services: {
+    kicker: 'الخدمات',
+    heading: 'كيف أساعدك في مشروعك',
+    intro:
+      'أنا مصممة UI/UX مبتدئة من مصر، تدربت في المعهد القومي للاتصالات (NTI)، ولدي خلفية في التسويق تساعدني على فهم أهداف المشروع واحتياجات المستخدمين. تركيزي الأقوى هو أبحاث تجربة المستخدم (UX Research)، وأعمل على Figma.',
+    jumpToPackages: 'تصفح الباقات والأسعار',
+    items: [
+      {
+        number: '01',
+        icon: 'research',
+        title: 'أبحاث تجربة المستخدم',
+        summary:
+          'أساعدك على فهم المستخدمين والمنافسين قبل بدء التصميم حتى تبني فكرتك على أساس واضح.',
+        idealForLabel: 'مناسبة لـ',
+        idealFor: 'الأفكار الجديدة والمشاريع الناشئة قبل التنفيذ.',
+      },
+      {
+        number: '02',
+        icon: 'structure',
+        title: 'هيكلة تجربة المستخدم',
+        summary:
+          'أحوّل فكرتك إلى مسارات واضحة وخريطة موقع وهيكل مبدئي بسيط يسهّل التنقل داخل المنتج.',
+        idealForLabel: 'مناسبة لـ',
+        idealFor: 'المشاريع التي تحتاج تنظيم الصفحات قبل التصميم النهائي.',
+      },
+      {
+        number: '03',
+        icon: 'ui',
+        title: 'تصميم الواجهات + نموذج تفاعلي',
+        summary:
+          'أصمّم شاشات واضحة وجذابة مع نظام تصميم أساسي ونموذج تفاعلي قابل للنقر على Figma.',
+        idealForLabel: 'مناسبة لـ',
+        idealFor: 'المشاريع التي لديها Wireframes جاهزة للتنفيذ البصري.',
+      },
+    ],
+    proofNote:
+      'خبرة عملية من مشروع فردي كامل لتطبيق تعليمي للموبايل (30 شاشة على Figma)، ومشاركة كمصممة UI ضمن فريق في موقع تجارة إلكترونية لألعاب الأطفال.',
+  },
+  packages: {
+    kicker: 'الباقات',
+    heading: 'باقات العمل',
+    note: 'باقات واضحة ومناسبة للبداية مبنية على مهاراتي الأساسية في الـ UX والـ UI على Figma.',
+    startingFromLabel: 'يبدأ من',
+    whoForLabel: 'لمن هذه الباقة',
+    deliverablesLabel: 'ماذا ستحصل عليه',
+    deliveryLabel: 'مدة التسليم',
+    revisionsLabel: 'عدد التعديلات',
+    inquireCta: 'اطلب عبر واتساب',
+    optionalBadge: 'باقة اختيارية شاملة',
+    kafiilCta: 'تصفح عبر كفيل',
+    disclaimer:
+      'الأسعار ومدة التسليم مبدئية وتختلف حسب نوع المشروع (تطبيق موبايل أو موقع ويب) وعدد الشاشات المطلوبة.',
+    ctaLine:
+      'هل لديك فكرة مشروع أو تحتاج مساعدة في تحسين تجربة المستخدم؟ يسعدني التواصل معك ومناقشة تفاصيل مشروعك!',
+    items: [
+      {
+        id: 'ux-research',
+        number: '01',
+        title: 'باقة أبحاث تجربة المستخدم',
+        description:
+          'أساعدك على فهم المستخدمين والمنافسين قبل بدء التصميم حتى تبني فكرتك على أساس واضح.',
+        whoFor:
+          'أصحاب الأفكار والمشاريع الناشئة الذين يريدون فهم المستخدمين والسوق قبل التنفيذ.',
+        deliverables: [
+          'بحث مستخدمين (بحث مكتبي أو استبيان بسيط)',
+          'تحليل للمنافسين (حتى 3 منافسين)',
+          'شخصيات المستخدمين (Personas) — شخصيتان',
+          'ملخص واضح لنتائج البحث والتوصيات الأولية',
+        ],
+        deliveryTime: '4 إلى 6 أيام',
+        revisions: 'تعديلان',
+        price: '40$',
+        whatsappMessage:
+          'أهلًا آيات، أريد الاستفسار عن باقة أبحاث تجربة المستخدم (UX Research).',
+      },
+      {
+        id: 'ux-structure',
+        number: '02',
+        title: 'باقة هيكلة تجربة المستخدم',
+        description:
+          'أحوّل فكرتك إلى خريطة واضحة وهيكل بسيط يسهّل على المستخدم التنقل داخل المنتج.',
+        whoFor:
+          'أصحاب المشاريع الذين لديهم فكرة أو أبحاث جاهزة ويحتاجون تنظيم الصفحات قبل التصميم النهائي.',
+        deliverables: [
+          'مسارات المستخدم (User Flows)',
+          'خريطة الموقع أو التطبيق (Sitemap)',
+          'تصميمات مبدئية (Wireframes) على Figma (حتى 8–10 شاشات)',
+        ],
+        deliveryTime: '5 إلى 7 أيام',
+        revisions: 'تعديلان',
+        price: '50$',
+        whatsappMessage:
+          'أهلًا آيات، أريد الاستفسار عن باقة هيكلة تجربة المستخدم (UX Structure).',
+      },
+      {
+        id: 'ui-prototype',
+        number: '03',
+        title: 'باقة تصميم الواجهات + نموذج تفاعلي',
+        description:
+          'أصمّم شاشات واضحة وجذابة على Figma مع نموذج تفاعلي يوضح طريقة عمل المشروع قبل البرمجة.',
+        whoFor:
+          'أصحاب المشاريع الذين لديهم الـ Wireframes جاهزة ويريدون تحويلها إلى تصميم نهائي.',
+        deliverables: [
+          'شاشات عالية الدقة على Figma (حتى 8–10 شاشات)',
+          'نظام تصميم أساسي (الألوان، الخطوط، والعناصر)',
+          'نموذج تفاعلي قابل للنقر على Figma',
+        ],
+        deliveryTime: '7 إلى 10 أيام',
+        revisions: '3 تعديلات',
+        price: '80$',
+        whatsappMessage:
+          'أهلًا آيات، أريد الاستفسار عن باقة تصميم الواجهات + نموذج تفاعلي.',
+      },
+    ],
+    fullPackage: {
+      id: 'full-ux-ui',
+      title: 'الباقة الشاملة (Full UX/UI)',
+      description:
+        'أرافقك من فهم الفكرة والبحث وحتى تسليم تصميم نهائي ونموذج تفاعلي جاهز على Figma.',
+      whoFor:
+        'أصحاب الأفكار الجديدة الذين يريدون تنفيذ مراحل تجربة وواجهة المستخدم كاملة مع مصمم واحد.',
+      deliverables: [
+        'كل مخرجات باقة أبحاث تجربة المستخدم (UX Research)',
+        'كل مخرجات باقة هيكلة تجربة المستخدم (UX Structure)',
+        'شاشات UI عالية الدقة على Figma (حتى 10 شاشات، أو سعر مخصص للعدد الأكبر)',
+        'نظام تصميم أساسي ونموذج تفاعلي قابل للنقر على Figma',
+      ],
+      deliveryTime: '14 إلى 21 يومًا',
+      revisions: 'تعديلان إلى 3 تعديلات لكل مرحلة',
+      price: '150$',
+      whatsappMessage:
+        'أهلًا آيات، أريد الاستفسار عن الباقة الشاملة (Full UX/UI).',
+    },
+  },
+  cv: {
+    modalKicker: 'السيرة الذاتية (CV)',
+    printCta: 'طباعة / حفظ PDF',
+    closeAria: 'إغلاق السيرة الذاتية',
+    summaryHeading: 'نبذة مهنية',
+    projectsHeading: 'أبرز المشاريع',
+    skillsHeading: 'المهارات والأدوات',
+    educationHeading: 'التعليم والتدريب',
   },
   lightbox: {
     closeAria: 'إغلاق عرض الصورة',

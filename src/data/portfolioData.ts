@@ -71,6 +71,7 @@ export const IDENTITY = {
   whatsappUrl: 'https://wa.me/201024681007',
   linkedin: 'https://www.linkedin.com/in/ayaat-akr-9a26754',
   behance: 'https://www.behance.net/ayaatabdelhadi',
+  kafiil: 'https://kafiil.com/u/ayaat_abdelhadi',
 };
 
 export const HERO_COPY = {
